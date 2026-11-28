@@ -39,6 +39,8 @@ export const TalentTreeSchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     nodes: z.array(TalentNodeSchema).min(1),
+    /** Talentos que no se pudieron colocar por datos de origen inconsistentes (el árbol está incompleto). */
+    incomplete: z.array(z.string().min(1)).optional(),
   })
   .superRefine((tree, ctx) => {
     const ids = new Set<string>();
@@ -59,11 +61,25 @@ export const TalentTreeSchema = z
       const req = tree.nodes.find((o) => o.id === n.requires);
       if (!req)
         ctx.addIssue({ code: "custom", message: `prerrequisito inexistente: ${n.requires}` });
-      else if (req.row >= n.row)
+      else if (req.row > n.row || (req.row === n.row && req.col === n.col))
         ctx.addIssue({
           code: "custom",
-          message: `${n.name} [${n.id}] (fila ${n.row}, col ${n.col}) debe estar debajo de su prerrequisito ${req.name} [${req.id}] (fila ${req.row}, col ${req.col})`,
+          message: `${n.name} [${n.id}] (fila ${n.row}, col ${n.col}) no puede depender de ${req.name} [${req.id}] (fila ${req.row}, col ${req.col}): el prerrequisito va en la misma fila o por encima`,
         });
+    }
+    for (const n of tree.nodes) {
+      let cur: TalentNode | undefined = n;
+      for (let i = 0; cur?.requires !== undefined; i++) {
+        const next: string = cur.requires;
+        cur = tree.nodes.find((o) => o.id === next);
+        if (i > tree.nodes.length) {
+          ctx.addIssue({
+            code: "custom",
+            message: `ciclo de prerrequisitos en ${n.name} [${n.id}]`,
+          });
+          break;
+        }
+      }
     }
   });
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
