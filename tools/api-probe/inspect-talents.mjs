@@ -66,6 +66,7 @@ const out = (title, data) => {
 };
 
 const trees = await load("trees");
+const specs = await load("specs");
 const talents = await load("talents");
 const media = await load("media");
 
@@ -84,4 +85,40 @@ out("Árbol 1: otros campos (sin nodos)", { ...trees[0], talent_nodes: `[${nodes
 out(`Talento: forma (${talents.length})`, shape(talents[0]));
 out("Talento: ejemplo recortado", { ...talents[0], _links: undefined });
 out("Medios: forma", shape(media[0]));
+if (specs.length) {
+  out(`Especialización: forma (${specs.length})`, shape(specs[0]));
+  const stat = (list, key) => {
+    const v = list.map((n) => n[key]).filter((x) => typeof x === "number");
+    return v.length
+      ? `${Math.min(...v)}…${Math.max(...v)} (${new Set(v).size} distintos)`
+      : "sin dato";
+  };
+  out(
+    "Por especialización: nodos y rejilla",
+    specs.map((sp) => {
+      const ns = sp.talent_nodes ?? [];
+      return {
+        id: sp.id,
+        name: sp.name,
+        nodos: ns.length,
+        display_row: stat(ns, "display_row"),
+        display_col: stat(ns, "display_col"),
+        x: stat(ns, "raw_position_x"),
+        y: stat(ns, "raw_position_y"),
+      };
+    }),
+  );
+  const classIds = new Set(trees.flatMap((t) => (t.talent_nodes ?? []).map((n) => n.id)));
+  const specIds = specs.flatMap((sp) => (sp.talent_nodes ?? []).map((n) => n.id));
+  out("Nodos de especialización vs árboles de clase", {
+    nodosDeClase: classIds.size,
+    nodosEnEspecializaciones: specIds.length,
+    distintos: new Set(specIds).size,
+    fueraDeLaClase: specIds.filter((id) => !classIds.has(id)).length,
+  });
+  out("Especialización 1: otros campos (sin nodos)", {
+    ...specs[0],
+    talent_nodes: `[${(specs[0].talent_nodes ?? []).length}]`,
+  });
+}
 console.log("\nRecuerda borrar la carpeta out/ al terminar (retención de datos de la API).");
