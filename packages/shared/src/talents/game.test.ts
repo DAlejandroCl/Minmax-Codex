@@ -79,8 +79,60 @@ describe("normalizeTalentSpec", () => {
     const r = normalizeTalentSpec(spec([node(1, "A", 1, 1), node(2, "B", 3, 1, 1, [999])]));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.warnings.join()).toMatch(/fuera de esta especialización/);
+    expect(r.warnings.join()).toMatch(/otra especialización/);
     expect(r.value.tree.nodes[1]).not.toHaveProperty("requires");
+  });
+
+  it("acepta un prerrequisito en la misma fila (flecha horizontal)", () => {
+    const r = normalizeTalentSpec(spec([node(1, "Mind", 2, 5), node(2, "Improved", 2, 6, 1, [1])]));
+    expect(r.ok && r.value.tree.nodes[1]).toMatchObject({ row: 0, col: 1, requires: "1" });
+  });
+
+  it("orienta de arriba abajo un prerrequisito invertido en el origen y avisa", () => {
+    // El nodo 1 (fila 1) dice estar bloqueado por el 2 (fila 2): en realidad 2 depende de 1.
+    const r = normalizeTalentSpec(spec([node(1, "Arriba", 1, 3, 1, [2]), node(2, "Abajo", 2, 3)]));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const [arriba, abajo] = r.value.tree.nodes;
+    expect(arriba).not.toHaveProperty("requires");
+    expect(abajo?.requires).toBe("1");
+    expect(r.warnings.join()).toMatch(/invertido/);
+  });
+
+  it("excluye un nodo con posición atípica, lo anota como incompleto y conserva el resto", () => {
+    const r = normalizeTalentSpec(
+      spec([
+        node(1, "A", 1, 14),
+        node(2, "B", 1, 15),
+        node(3, "C", 2, 14),
+        node(4, "Lejos", 7, 170, 1, [3]),
+      ]),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.tree.nodes.map((n) => n.name)).toEqual(["A", "B", "C"]);
+    expect(r.value.tree.incomplete).toEqual(["Lejos"]);
+    expect(r.warnings.join()).toMatch(/Lejos \[4\] excluido/);
+  });
+
+  it("un nodo atípico por debajo de la ventana tampoco desplaza al resto", () => {
+    const r = normalizeTalentSpec(
+      spec([node(1, "Raro", 1, 1), node(2, "A", 1, 14), node(3, "B", 2, 15), node(4, "C", 3, 16)]),
+    );
+    expect(r.ok && r.value.tree.nodes.map((n) => [n.name, n.col])).toEqual([
+      ["A", 0],
+      ["B", 1],
+      ["C", 2],
+    ]);
+  });
+
+  it("una corrección manual de posición recoloca el nodo", () => {
+    const nodes = [node(1, "A", 1, 14), node(2, "B", 1, 15), node(4, "Lejos", 7, 170)];
+    const r = normalizeTalentSpec(spec(nodes), { overrides: new Map([[4, { row: 3, col: 17 }]]) });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.tree.incomplete).toBeUndefined();
+    expect(r.value.tree.nodes.find((n) => n.name === "Lejos")).toMatchObject({ row: 2, col: 3 });
   });
 
   it.each([
@@ -93,9 +145,7 @@ describe("normalizeTalentSpec", () => {
       spec([{ ...node(1, "A", 1, 1, 2), ranks: [rank(1, "A", 1), rank(3, "A", 1)] }]),
     ],
     ["nodo sin nombre", spec([{ ...node(1, "A", 1, 1), ranks: [{ rank: 1 }] }])],
-    ["columna fuera de la rejilla", spec([node(1, "A", 1, 1), node(2, "B", 1, 9)])],
     ["celda repetida", spec([node(1, "A", 1, 1), node(2, "B", 1, 1)])],
-    ["prerrequisito no queda debajo", spec([node(1, "A", 3, 1), node(2, "B", 1, 1, 1, [1])])],
     ["fila no numérica", spec([{ ...node(1, "A", 1, 1), display_row: "x" }])],
   ])("rechaza: %s", (_label, input) => {
     const r = normalizeTalentSpec(input);
