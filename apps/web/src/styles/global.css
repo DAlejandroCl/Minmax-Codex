@@ -43,6 +43,7 @@
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
+    font-variant-numeric: lining-nums;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
