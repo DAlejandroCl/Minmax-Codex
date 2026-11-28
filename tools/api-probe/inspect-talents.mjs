@@ -19,7 +19,9 @@ async function load(sub) {
   try {
     files = (await readdir(join(root, sub))).filter((f) => f.endsWith(".json")).sort();
   } catch {
-    console.error("No existe out/talents/: ejecuta antes `probe talents`.");
+    console.error(
+      `No existe ${join(root, sub)}: ejecuta antes \`probe talents\` (¿borraste out/?).`,
+    );
     process.exit(1);
   }
   return Promise.all(
