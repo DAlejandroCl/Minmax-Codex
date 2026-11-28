@@ -157,6 +157,11 @@ function TreeView({
           {t("talents.treePoints", { count: spent })}
         </span>
       </h3>
+      {tree.incomplete && (
+        <p role="note" className="mb-2 text-sm text-danger">
+          {t("talents.incomplete", { names: tree.incomplete.join(", ") })}
+        </p>
+      )}
       <div
         className="relative grid justify-center gap-x-3 gap-y-4"
         style={{
@@ -166,16 +171,31 @@ function TreeView({
       >
         {tree.nodes.map((n) => {
           const req = n.requires ? byId.get(n.requires) : undefined;
-          if (!req || req.col !== n.col) return null;
+          if (!req) return null;
           const met = rankOf(draft, req.id) >= req.maxRank;
-          return (
-            <span
-              key={`arrow-${n.id}`}
-              aria-hidden="true"
-              className={`z-0 w-1 justify-self-center ${met ? "bg-gold" : "bg-line-strong"}`}
-              style={{ gridColumn: n.col + 1, gridRow: `${req.row + 1} / ${n.row + 1}` }}
-            />
-          );
+          const color = met ? "bg-gold" : "bg-line-strong";
+          if (req.col === n.col && req.row < n.row)
+            return (
+              <span
+                key={`arrow-${n.id}`}
+                aria-hidden="true"
+                className={`z-0 w-1 justify-self-center ${color}`}
+                style={{ gridColumn: n.col + 1, gridRow: `${req.row + 1} / ${n.row + 1}` }}
+              />
+            );
+          if (req.row === n.row)
+            return (
+              <span
+                key={`arrow-${n.id}`}
+                aria-hidden="true"
+                className={`z-0 h-1 self-center ${color}`}
+                style={{
+                  gridRow: n.row + 1,
+                  gridColumn: `${Math.min(req.col, n.col) + 1} / ${Math.max(req.col, n.col) + 2}`,
+                }}
+              />
+            );
+          return null;
         })}
         {tree.nodes.map((n) => {
           const rank = rankOf(draft, n.id);
