@@ -49,7 +49,14 @@ export interface TalentSpec {
   readonly tree: TalentTree;
 }
 
+/** Correcciones manuales de posición (coordenadas `display_row`/`display_col` de origen) por ID de nodo. */
+export type PositionOverrides = ReadonlyMap<number, { readonly row: number; readonly col: number }>;
+
+/** Alto máximo de una rejilla de talentos (Forever usa 7 filas; se deja margen). */
+export const MAX_TALENT_ROWS = 10;
+
 export interface SpecContext {
+  readonly overrides?: PositionOverrides;
   /** Icono por ID de hechizo (de `/data/wow/media/spell/{id}`). */
   readonly icons?: ReadonlyMap<number, string>;
 }
@@ -58,6 +65,27 @@ const clean = (v: string | null | undefined): string | undefined => {
   const t = v?.trim();
   return t ? t : undefined;
 };
+
+type RawNode = z.infer<typeof RawNodeSchema>;
+
+const nameOf = (n: RawNode): string | undefined => {
+  const first = n.ranks[0]?.tooltip;
+  return clean(first?.talent?.name) ?? clean(first?.spell_tooltip?.spell?.name);
+};
+
+/** Inicio de la ventana de `span` valores consecutivos que contiene más elementos (empate: la más baja). */
+function bestWindow(values: readonly number[], span: number): number {
+  let best = Math.min(...values);
+  let bestCount = -1;
+  for (const start of [...new Set(values)].sort((a, b) => a - b)) {
+    const count = values.filter((v) => v >= start && v < start + span).length;
+    if (count > bestCount) {
+      best = start;
+      bestCount = count;
+    }
+  }
+  return best;
+}
 
 const idOf = (input: unknown): number | null => {
   const id =
@@ -86,29 +114,65 @@ export function normalizeTalentSpec(input: unknown, ctx: SpecContext = {}): Norm
   }
   if (problems.length > 0) return fail(problems);
 
-  const row0 = Math.min(...nodes.map((n) => n.display_row));
-  const col0 = Math.min(...nodes.map((n) => n.display_col));
-  const known = new Set(nodes.map((n) => n.id));
+  // Correcciones manuales y selección de la ventana de rejilla con más nodos (el origen trae valores atípicos).
+  const placed: RawNode[] = nodes.map((n) => {
+    const o = ctx.overrides?.get(n.id);
+    return o ? { ...n, display_row: o.row, display_col: o.col } : n;
+  });
+  const row0 = bestWindow(
+    placed.map((n) => n.display_row),
+    MAX_TALENT_ROWS,
+  );
+  const col0 = bestWindow(
+    placed.map((n) => n.display_col),
+    TALENT_COLUMNS,
+  );
+  const incomplete: string[] = [];
+  const inside = placed.filter((n) => {
+    const fits =
+      n.display_row >= row0 &&
+      n.display_row < row0 + MAX_TALENT_ROWS &&
+      n.display_col >= col0 &&
+      n.display_col < col0 + TALENT_COLUMNS;
+    if (!fits) {
+      const label = nameOf(n) ?? String(n.id);
+      incomplete.push(label);
+      warnings.push(
+        `${label} [${n.id}] excluido: posición fuera de la rejilla (display_row ${n.display_row}, display_col ${n.display_col}; ventana: fila ${row0}+, col ${col0}+)`,
+      );
+    }
+    return fits;
+  });
+  if (inside.length === 0) return fail(["ningún nodo cabe en la rejilla"]);
+  const known = new Set(inside.map((n) => n.id));
+  const rowOf = new Map(inside.map((n) => [n.id, n.display_row]));
+
+  // Prerrequisitos: el origen a veces los orienta al revés. Un prerrequisito nunca queda por debajo de su talento.
+  const lockOf = new Map<number, number>();
+  for (const n of inside) {
+    const locks = n.locked_by ?? [];
+    const inLocks = locks.filter((id) => known.has(id));
+    if (inLocks.length < locks.length)
+      warnings.push(`nodo ${n.id}: prerrequisito excluido o de otra especialización (ignorado)`);
+    for (const id of inLocks) {
+      const below = (rowOf.get(id) ?? 0) > n.display_row;
+      const [from, to] = below ? [n.id, id] : [id, n.id];
+      if (below)
+        warnings.push(
+          `nodo ${to}: prerrequisito invertido en el origen; se orienta de ${from} a ${to}`,
+        );
+      if (lockOf.has(to)) warnings.push(`nodo ${to}: varios prerrequisitos; se usa el primero`);
+      else lockOf.set(to, from);
+    }
+  }
 
   const out: TalentNode[] = [];
-  for (const n of nodes) {
+  for (const n of inside) {
     const first = n.ranks[0]?.tooltip;
-    const name = clean(first?.talent?.name) ?? clean(first?.spell_tooltip?.spell?.name);
+    const name = nameOf(n);
     if (name === undefined) return fail([`nodo ${n.id}: sin nombre`]);
     if (!n.ranks.every((r, i) => r.rank === i + 1))
       return fail([`nodo ${n.id}: los rangos no son consecutivos desde 1`]);
-    const col = n.display_col - col0;
-    if (col >= TALENT_COLUMNS)
-      return fail([
-        `${name} [${n.id}]: columna ${col} fuera de la rejilla de ${TALENT_COLUMNS} (display_row ${n.display_row}, display_col ${n.display_col}; mínimos de la especialización: fila ${row0}, col ${col0})`,
-      ]);
-
-    const locks = n.locked_by ?? [];
-    const insideLocks = locks.filter((id) => known.has(id));
-    if (insideLocks.length < locks.length)
-      warnings.push(`nodo ${n.id}: prerrequisito fuera de esta especialización (ignorado)`);
-    if (insideLocks.length > 1)
-      warnings.push(`nodo ${n.id}: varios prerrequisitos; se usa el primero`);
 
     const spellId = first?.spell_tooltip?.spell?.id;
     const icon = spellId === undefined ? undefined : ctx.icons?.get(spellId);
@@ -126,12 +190,12 @@ export function normalizeTalentSpec(input: unknown, ctx: SpecContext = {}): Norm
         ...(cooldown === undefined ? {} : { cooldown }),
       };
     });
-    const requires = insideLocks[0];
+    const requires = lockOf.get(n.id);
     out.push({
       id: String(n.id),
       name,
       row: n.display_row - row0,
-      col,
+      col: n.display_col - col0,
       maxRank: n.ranks.length,
       ...(requires === undefined ? {} : { requires: String(requires) }),
       ...(spellId === undefined ? {} : { spellId }),
@@ -144,6 +208,7 @@ export function normalizeTalentSpec(input: unknown, ctx: SpecContext = {}): Norm
     id: String(raw.data.playable_specialization.id),
     name: clean(raw.data.name) ?? raw.data.playable_specialization.name,
     nodes: out,
+    ...(incomplete.length > 0 ? { incomplete } : {}),
   });
   if (!tree.success)
     return fail(tree.error.issues.map((i) => `${i.path.join(".") || "(árbol)"}: ${i.message}`));
