@@ -92,6 +92,6 @@ if (warnings.length)
 if (rejected.length) {
   console.log(`Rechazadas (${rejected.length}):`);
   for (const r of rejected)
-    console.log(`  ${r.name ?? r.id}: ${r.reasons.slice(0, 3).join(" | ")}`);
+    console.log(`  ${r.name ?? r.id}: ${r.reasons.slice(0, 4).join(" | ")}`);
   process.exitCode = 1;
 }
