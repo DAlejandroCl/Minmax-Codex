@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Resume la FORMA de lo descargado por `probe talents` (out/talents/) para poder diseñar los esquemas.
+ * Solo imprime estructura (claves, tipos, rangos numéricos) y una muestra recortada; no copia datos en bloque.
+ *
+ *   pnpm --filter @minmax-codex/api-probe inspect:talents
+ *   pnpm --filter @minmax-codex/api-probe inspect:talents -- --chars=6000
+ */
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parseArgs, toNumber } from "./lib.mjs";
+
+const { flags } = parseArgs(process.argv.slice(2));
+const root = join(import.meta.dirname, "out", "talents");
+const maxChars = toNumber(flags.chars, 4000);
+
+async function load(sub) {
+  let files;
+  try {
+    files = (await readdir(join(root, sub))).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    console.error("No existe out/talents/: ejecuta antes `probe talents`.");
+    process.exit(1);
+  }
+  return Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(root, sub, f), "utf8"))),
+  );
+}
+
+/** Descripción compacta de una estructura: tipos, y para arrays el primer elemento. */
+function shape(value, depth = 0) {
+  if (Array.isArray(value))
+    return depth > 4 ? "[…]" : [`n=${value.length}`, shape(value[0], depth + 1)];
+  if (value && typeof value === "object") {
+    if (depth > 4) return "{…}";
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v, depth + 1)]));
+  }
+  return typeof value === "string" ? `string(${value.slice(0, 40)})` : typeof value;
+}
+
+/** Rango [mín, máx] de cada campo numérico de una lista de objetos planos. */
+function numericRanges(list) {
+  const acc = new Map();
+  const walk = (o, path) => {
+    if (typeof o === "number") {
+      const r = acc.get(path) ?? [o, o];
+      acc.set(path, [Math.min(r[0], o), Math.max(r[1], o)]);
+    } else if (Array.isArray(o)) o.slice(0, 20).forEach((x) => walk(x, `${path}[]`));
+    else if (o && typeof o === "object")
+      for (const [k, v] of Object.entries(o))
+        if (k !== "_links") walk(v, path ? `${path}.${k}` : k);
+  };
+  list.forEach((o) => walk(o, ""));
+  return Object.fromEntries(
+    [...acc].map(([k, v]) => [k, v[0] === v[1] ? v[0] : `${v[0]}…${v[1]}`]),
+  );
+}
+
+const out = (title, data) => {
+  const text = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+  console.log(
+    `\n── ${title} ──\n${text.length > maxChars ? `${text.slice(0, maxChars)}\n… (recortado; sube --chars)` : text}`,
+  );
+};
+
+const trees = await load("trees");
+const talents = await load("talents");
+const media = await load("media");
+
+out(`Árbol: forma (${trees.length} árboles)`, shape(trees[0]));
+const nodes = trees[0].talent_nodes ?? [];
+out(
+  "Árbol 1: nodos por árbol",
+  trees.map((t) => (t.talent_nodes ?? []).length),
+);
+out("Árbol 1: primeros 2 nodos completos", nodes.slice(0, 2));
+out(
+  "Rangos numéricos de los nodos (todos los árboles)",
+  numericRanges(trees.flatMap((t) => t.talent_nodes ?? [])),
+);
+out("Árbol 1: otros campos (sin nodos)", { ...trees[0], talent_nodes: `[${nodes.length}]` });
+out(`Talento: forma (${talents.length})`, shape(talents[0]));
+out("Talento: ejemplo recortado", { ...talents[0], _links: undefined });
+out("Medios: forma", shape(media[0]));
+console.log("\nRecuerda borrar la carpeta out/ al terminar (retención de datos de la API).");
