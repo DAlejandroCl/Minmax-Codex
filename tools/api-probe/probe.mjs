@@ -743,7 +743,8 @@ function spellIdsOf(node, out = new Set()) {
 
 async function runTalents() {
   const dir = join(OUT, "talents");
-  for (const sub of ["trees", "talents", "media"]) await mkdir(join(dir, sub), { recursive: true });
+  for (const sub of ["trees", "specs", "talents", "media"])
+    await mkdir(join(dir, sub), { recursive: true });
   const limit = toNumber(flags.limit, Infinity);
 
   const treeIndex = await get(STATIC, "/data/wow/talent-tree/index");
@@ -761,6 +762,16 @@ async function runTalents() {
       continue;
     }
     trees.push({ id, keys: Object.keys(r.body) });
+    // Cada árbol de clase mezcla sus 3 especializaciones; el detalle por especialización separa los nodos.
+    for (const spec of r.body.spec_talent_trees ?? []) {
+      const m = spec.key?.href?.match(/talent-tree\/(\d+)\/playable-specialization\/(\d+)/);
+      if (!m) continue;
+      const sr = await fetchCached(
+        join(dir, "specs", `${m[1]}-${m[2]}.json`),
+        `/data/wow/talent-tree/${m[1]}/playable-specialization/${m[2]}`,
+      );
+      if (!sr.body) console.log(`${sr.status} especialización ${m[2]} del árbol ${m[1]}`);
+    }
     const ids = JSON.stringify(r.body).matchAll(/talent\/(\d+)/g);
     for (const m of ids) talentIds.add(Number(m[1]));
   }
@@ -799,6 +810,7 @@ async function runTalents() {
   };
   const summary = {
     trees: trees.length,
+    specs: (await readdir(join(dir, "specs"))).length,
     talents: ids.length - failures.length,
     talentFailures: failures.slice(0, 20),
     spells: spells.size,
