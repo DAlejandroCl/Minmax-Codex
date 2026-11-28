@@ -11,9 +11,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { LanguageSwitcher, useLocale } from "../../components/LanguageSwitcher";
 import { demoCharacter } from "./demo-character";
-import { demoAllocation, demoTrees } from "./demo-talents";
 import { PaperDoll } from "./PaperDoll";
-import { TalentTrees } from "./TalentTrees";
+import { TalentsPanel } from "./TalentsPanel";
 
 const QUALITY_CLASS = {
   poor: "text-q-poor",
@@ -145,7 +144,7 @@ export default function Armory() {
 
       {tab === "talents" ? (
         <div role="tabpanel" id="panel-talents" aria-labelledby="tab-talents">
-          <TalentTrees trees={demoTrees} level={c.level} applied={demoAllocation} />
+          <TalentsPanel initialClass={c.classId} level={c.level} />
         </div>
       ) : null}
 
