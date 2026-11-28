@@ -74,6 +74,34 @@ describe("TalentTreeSchema", () => {
   });
 });
 
+describe("TalentTreeSchema: prerrequisitos", () => {
+  const n = (id: string, row: number, col: number, requires?: string) => ({
+    id,
+    name: id,
+    row,
+    col,
+    maxRank: 1,
+    ...(requires ? { requires } : {}),
+  });
+  it("admite prerrequisitos en la misma fila y rechaza los de abajo y los ciclos", () => {
+    expect(
+      TalentTreeSchema.safeParse({ id: "t", name: "T", nodes: [n("a", 0, 0), n("b", 0, 1, "a")] })
+        .success,
+    ).toBe(true);
+    expect(
+      TalentTreeSchema.safeParse({ id: "t", name: "T", nodes: [n("a", 1, 0), n("b", 0, 1, "a")] })
+        .success,
+    ).toBe(false);
+    expect(
+      TalentTreeSchema.safeParse({
+        id: "t",
+        name: "T",
+        nodes: [n("a", 0, 0, "b"), n("b", 0, 1, "a")],
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe("increase / decrease", () => {
   it("respeta el rango máximo y los puntos disponibles", () => {
     let a: TalentAllocation = {};
