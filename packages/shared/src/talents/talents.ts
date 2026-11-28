@@ -4,6 +4,16 @@ export const TALENT_COLUMNS = 4;
 /** Puntos que hay que gastar en un árbol para desbloquear cada fila (la fila 0 está siempre abierta). */
 export const POINTS_PER_ROW = 5;
 
+/** Texto de un rango de talento (lo que muestra el tooltip del juego). */
+export const TalentRankInfoSchema = z.object({
+  description: z.string(),
+  castTime: z.string().optional(),
+  powerCost: z.string().optional(),
+  range: z.string().optional(),
+  cooldown: z.string().optional(),
+});
+export type TalentRankInfo = z.infer<typeof TalentRankInfoSchema>;
+
 export const TalentNodeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -16,6 +26,11 @@ export const TalentNodeSchema = z.object({
   maxRank: z.number().int().min(1).max(5),
   /** Prerrequisito: otro talento del mismo árbol que debe estar al máximo. */
   requires: z.string().min(1).optional(),
+  /** Hechizo del talento y su icono (solo con datos reales). */
+  spellId: z.number().int().positive().optional(),
+  iconUrl: z.url().optional(),
+  /** Un elemento por rango: `ranks[0]` es el rango 1. Si existe, su longitud debe ser `maxRank`. */
+  ranks: z.array(TalentRankInfoSchema).optional(),
 });
 export type TalentNode = z.infer<typeof TalentNodeSchema>;
 
@@ -34,6 +49,10 @@ export const TalentTreeSchema = z
       const cell = `${n.row}:${n.col}`;
       if (cells.has(cell)) ctx.addIssue({ code: "custom", message: `celda ocupada: ${cell}` });
       cells.add(cell);
+    }
+    for (const n of tree.nodes) {
+      if (n.ranks !== undefined && n.ranks.length !== n.maxRank)
+        ctx.addIssue({ code: "custom", message: `${n.id}: ranks no coincide con maxRank` });
     }
     for (const n of tree.nodes) {
       if (n.requires === undefined) continue;
