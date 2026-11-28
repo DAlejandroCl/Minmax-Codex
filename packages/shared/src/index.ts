@@ -6,3 +6,4 @@ export * from "./game/normalize.js";
 export * from "./character/schemas.js";
 export * from "./character/armory.js";
 export * from "./talents/talents.js";
+export * from "./talents/game.js";
