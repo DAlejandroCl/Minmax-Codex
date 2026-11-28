@@ -60,7 +60,10 @@ export const TalentTreeSchema = z
       if (!req)
         ctx.addIssue({ code: "custom", message: `prerrequisito inexistente: ${n.requires}` });
       else if (req.row >= n.row)
-        ctx.addIssue({ code: "custom", message: `${n.id} debe estar debajo de su prerrequisito` });
+        ctx.addIssue({
+          code: "custom",
+          message: `${n.name} [${n.id}] (fila ${n.row}, col ${n.col}) debe estar debajo de su prerrequisito ${req.name} [${req.id}] (fila ${req.row}, col ${req.col})`,
+        });
     }
   });
 export type TalentTree = z.infer<typeof TalentTreeSchema>;
