@@ -99,7 +99,9 @@ export function normalizeTalentSpec(input: unknown, ctx: SpecContext = {}): Norm
       return fail([`nodo ${n.id}: los rangos no son consecutivos desde 1`]);
     const col = n.display_col - col0;
     if (col >= TALENT_COLUMNS)
-      return fail([`nodo ${n.id}: columna ${col} fuera de la rejilla de ${TALENT_COLUMNS}`]);
+      return fail([
+        `${name} [${n.id}]: columna ${col} fuera de la rejilla de ${TALENT_COLUMNS} (display_row ${n.display_row}, display_col ${n.display_col}; mínimos de la especialización: fila ${row0}, col ${col0})`,
+      ]);
 
     const locks = n.locked_by ?? [];
     const insideLocks = locks.filter((id) => known.has(id));
