@@ -11,3 +11,6 @@ tools/**/out/
 .DS_Store
 
 apps/web/dist/
+
+# Datos generados desde la API (no se versionan)
+apps/web/public/data/
