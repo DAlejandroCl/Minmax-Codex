@@ -101,6 +101,29 @@ describe("TalentsPanel", () => {
     expect(within(detail).getByText("Requiere Alfa al máximo")).toBeInTheDocument();
   });
 
+  it("avisa de los árboles incompletos y admite prerrequisitos en la misma fila", async () => {
+    const file = {
+      ...classFile,
+      specs: [
+        {
+          specId: 1,
+          tree: {
+            id: "1",
+            name: "Primera",
+            incomplete: ["Lejos"],
+            nodes: [node("a", "Alfa", 0, 0, 1), node("b", "Beta", 0, 1, 1, { requires: "a" })],
+          },
+        },
+      ],
+    };
+    mockFetch({ "index.json": index, "rogue.json": file });
+    render(<TalentsPanel initialClass="rogue" level={45} />);
+    expect(await screen.findByText(/Árbol incompleto: faltan Lejos/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^Beta, rango 0 de 1, bloqueado/ }),
+    ).toBeInTheDocument();
+  });
+
   it("sin datos generados muestra árboles de ejemplo con el aviso", async () => {
     mockFetch({});
     render(<TalentsPanel initialClass="rogue" level={45} />);
