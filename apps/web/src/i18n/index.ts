@@ -232,6 +232,7 @@ export const es = {
     applied: "Cambios aplicados.",
     reset: "Restablecer",
     detail: "Detalle del talento",
+    incomplete: "Árbol incompleto: faltan {{names}} (datos de origen inconsistentes).",
     dataMissing:
       "Aún no hay datos reales de talentos: se muestran árboles de ejemplo. Genera los datos con «pnpm --filter @minmax-codex/measure build-talents».",
     dataInvalid: "Los datos de talentos no son válidos: {{detail}}",
@@ -495,6 +496,7 @@ export const en: typeof es = {
     applied: "Changes applied.",
     reset: "Reset",
     detail: "Talent details",
+    incomplete: "Incomplete tree: missing {{names}} (inconsistent source data).",
     dataMissing:
       "No real talent data yet: sample trees are shown. Generate it with “pnpm --filter @minmax-codex/measure build-talents”.",
     dataInvalid: "Talent data is invalid: {{detail}}",
