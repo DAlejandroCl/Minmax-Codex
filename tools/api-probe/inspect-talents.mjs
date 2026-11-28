@@ -5,6 +5,7 @@
  *
  *   pnpm --filter @minmax-codex/api-probe inspect:talents
  *   pnpm --filter @minmax-codex/api-probe inspect:talents -- --chars=6000
+ *   pnpm --filter @minmax-codex/api-probe inspect:talents -- --class=Rogue --only=specs
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -70,21 +71,23 @@ const specs = await load("specs");
 const talents = await load("talents");
 const media = await load("media");
 
-out(`Árbol: forma (${trees.length} árboles)`, shape(trees[0]));
-const nodes = trees[0].talent_nodes ?? [];
-out(
-  "Árbol 1: nodos por árbol",
-  trees.map((t) => (t.talent_nodes ?? []).length),
-);
-out("Árbol 1: primeros 2 nodos completos", nodes.slice(0, 2));
-out(
-  "Rangos numéricos de los nodos (todos los árboles)",
-  numericRanges(trees.flatMap((t) => t.talent_nodes ?? [])),
-);
-out("Árbol 1: otros campos (sin nodos)", { ...trees[0], talent_nodes: `[${nodes.length}]` });
-out(`Talento: forma (${talents.length})`, shape(talents[0]));
-out("Talento: ejemplo recortado", { ...talents[0], _links: undefined });
-out("Medios: forma", shape(media[0]));
+if (flags.only !== "specs") {
+  out(`Árbol: forma (${trees.length} árboles)`, shape(trees[0]));
+  const nodes = trees[0].talent_nodes ?? [];
+  out(
+    "Árbol 1: nodos por árbol",
+    trees.map((t) => (t.talent_nodes ?? []).length),
+  );
+  out("Árbol 1: primeros 2 nodos completos", nodes.slice(0, 2));
+  out(
+    "Rangos numéricos de los nodos (todos los árboles)",
+    numericRanges(trees.flatMap((t) => t.talent_nodes ?? [])),
+  );
+  out("Árbol 1: otros campos (sin nodos)", { ...trees[0], talent_nodes: `[${nodes.length}]` });
+  out(`Talento: forma (${talents.length})`, shape(talents[0]));
+  out("Talento: ejemplo recortado", { ...talents[0], _links: undefined });
+  out("Medios: forma", shape(media[0]));
+}
 if (specs.length) {
   out(`Especialización: forma (${specs.length})`, shape(specs[0]));
   const stat = (list, key) => {
@@ -96,7 +99,7 @@ if (specs.length) {
   out(
     "Por especialización: nodos y rejilla",
     specs.map((sp) => {
-      const ns = sp.talent_nodes ?? [];
+      const ns = sp.spec_talent_nodes ?? [];
       return {
         id: sp.id,
         name: sp.name,
@@ -109,7 +112,7 @@ if (specs.length) {
     }),
   );
   const classIds = new Set(trees.flatMap((t) => (t.talent_nodes ?? []).map((n) => n.id)));
-  const specIds = specs.flatMap((sp) => (sp.talent_nodes ?? []).map((n) => n.id));
+  const specIds = specs.flatMap((sp) => (sp.spec_talent_nodes ?? []).map((n) => n.id));
   out("Nodos de especialización vs árboles de clase", {
     nodosDeClase: classIds.size,
     nodosEnEspecializaciones: specIds.length,
@@ -118,7 +121,49 @@ if (specs.length) {
   });
   out("Especialización 1: otros campos (sin nodos)", {
     ...specs[0],
-    talent_nodes: `[${(specs[0].talent_nodes ?? []).length}]`,
+    talent_nodes: `[${(specs[0].spec_talent_nodes ?? []).length}]`,
   });
+}
+const wanted = String(flags.class ?? "").toLowerCase();
+if (wanted) {
+  for (const sp of specs.filter((x) => x.playable_class?.name?.toLowerCase() === wanted)) {
+    const ns = sp.spec_talent_nodes ?? [];
+    const r0 = Math.min(...ns.map((n) => n.display_row));
+    const c0 = Math.min(...ns.map((n) => n.display_col));
+    const rows = new Map();
+    for (const n of ns) {
+      const t = n.ranks?.[0]?.tooltip?.talent?.name ?? "?";
+      const cell = `${t.replace(/[^A-Za-z]/g, "").slice(0, 8)}${n.ranks?.length ?? 0}`;
+      const key = n.display_row - r0;
+      rows.set(key, [
+        ...(rows.get(key) ?? []),
+        { col: n.display_col - c0, cell, lockedBy: n.locked_by },
+      ]);
+    }
+    const lines = [...rows.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(
+        ([r, cells]) =>
+          `${String(r).padStart(2)} | ${cells
+            .sort((a, b) => a.col - b.col)
+            .map((c) => `c${c.col}:${c.cell}${c.lockedBy ? "*" : ""}`)
+            .join("  ")}`,
+      );
+    out(
+      `${sp.name} (${sp.playable_class.name}): filas desde 0, columnas desde 0 (* = tiene locked_by)`,
+      lines.join("\n"),
+    );
+    const byId = new Map(ns.map((n) => [n.id, n.ranks?.[0]?.tooltip?.talent?.name ?? n.id]));
+    out(
+      `${sp.name}: dependencias`,
+      ns
+        .filter((n) => n.locked_by?.length)
+        .map(
+          (n) =>
+            `${byId.get(n.id)} <- ${n.locked_by.map((id) => byId.get(id) ?? `fuera(${id})`).join(", ")}`,
+        )
+        .join("\n"),
+    );
+  }
 }
 console.log("\nRecuerda borrar la carpeta out/ al terminar (retención de datos de la API).");
