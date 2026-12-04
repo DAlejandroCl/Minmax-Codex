@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useSeo } from "../../seo/useSeo";
 import { LanguageSwitcher, useLocale } from "../../components/LanguageSwitcher";
 import { demoCharacter } from "./demo-character";
 import { PaperDoll } from "./PaperDoll";
@@ -73,6 +74,7 @@ function Detail({
 
 export default function Armory() {
   const { t } = useTranslation();
+  useSeo({ title: t("armory.pageTitle"), description: t("seo.armory") });
   const c = demoCharacter;
   const slots = bySlot(c);
   const summary = summarizeGear(c);
@@ -94,7 +96,6 @@ export default function Armory() {
       tabIndex={-1}
       className="mx-auto flex max-w-5xl flex-col gap-6 p-4 outline-none sm:p-6"
     >
-      <title>{t("armory.pageTitle")}</title>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link to="/">Minmax Codex</Link>
