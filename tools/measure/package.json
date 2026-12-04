@@ -15,8 +15,8 @@
     "typecheck": "node --check analyze.mjs && node --check build-csv.mjs && node --check select-m1.mjs && node --check m1-add.mjs && node --check verify-route.mjs && node --check recipe-info.mjs && node --check compare-route.mjs && node --check validate-catalog.mjs && node --check build-talents.mjs && node --check lib.mjs && node --check lib.test.mjs",
     "test": "node --test",
     "compare-route": "node compare-route.mjs",
-    "validate-catalog": "node validate-catalog.mjs",
-    "build-talents": "node build-talents.mjs"
+    "validate-catalog": "pnpm --filter @minmax-codex/shared build && node validate-catalog.mjs",
+    "build-talents": "pnpm --filter @minmax-codex/shared build && node build-talents.mjs"
   },
   "dependencies": {
     "@minmax-codex/optimizer": "workspace:*",
