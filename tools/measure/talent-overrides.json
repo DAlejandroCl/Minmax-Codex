@@ -1,4 +1,9 @@
 {
-  "_comment": "Correcciones de posición de talentos con datos de origen inconsistentes. Formato: \"<id de nodo>\": { \"row\": <display_row>, \"col\": <display_col> } (coordenadas de origen, no de rejilla). Se aplican en build-talents.",
-  "nodes": {}
+  "_comment": "Correcciones de posición de talentos con datos de origen inconsistentes. \"byName\": clave \"<Árbol>/<Talento>\" con fila (1-7, de arriba abajo) y columna (1-4, de izquierda a derecha) tal como se ven en el juego. \"nodes\": clave = id de nodo, con display_row/display_col de origen. Se aplican en build-talents.",
+  "nodes": {},
+  "byName": {
+    "Marksmanship/Improved Serpent Sting": { "row": 2, "col": 1 },
+    "Survival/Lightning Reflexes": { "row": 6, "col": 3 },
+    "Holy/Holy Specialization": { "row": 1, "col": 3 }
+  }
 }
