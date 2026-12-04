@@ -261,6 +261,14 @@ export const es = {
       "row-support": "Quitarlo bloquearía talentos de filas inferiores.",
     },
   },
+  seo: {
+    home: "Minmax Codex: calculadora de subida de profesiones, armory y talentos para WoW Forever.",
+    calculator:
+      "Calcula la ruta más barata para subir una profesión en WoW Forever, con patrones, precios de subasta y estrategias.",
+    armory:
+      "Armory de WoW Forever: equipo, encantamientos, gemas, talentos y profesiones de tu personaje, y pruebas de builds.",
+    notFound: "La página que buscas no existe en Minmax Codex.",
+  },
   toast: {
     region: "Notificaciones",
     dismiss: "Cerrar notificación",
@@ -523,6 +531,14 @@ export const en: typeof es = {
       dependency: "Another talent depends on this one.",
       "row-support": "Removing it would lock talents in lower rows.",
     },
+  },
+  seo: {
+    home: "Minmax Codex: profession leveling calculator, armory and talents for WoW Forever.",
+    calculator:
+      "Calculate the cheapest route to level a profession in WoW Forever, including patterns, auction prices and strategies.",
+    armory:
+      "WoW Forever armory: gear, enchants, gems, talents and professions for your character, plus build testing.",
+    notFound: "The page you are looking for does not exist on Minmax Codex.",
   },
   toast: {
     region: "Notifications",
