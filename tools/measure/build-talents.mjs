@@ -106,5 +106,6 @@ if (rejected.length) {
   console.log(`Rechazadas (${rejected.length}):`);
   for (const r of rejected)
     console.log(`  ${r.name ?? r.id}: ${r.reasons.slice(0, 4).join(" | ")}`);
-  process.exitCode = 1;
+  // En el despliegue (`--allow-rejected`) las especializaciones rechazadas no detienen la publicación.
+  if (!process.argv.includes("--allow-rejected")) process.exitCode = 1;
 }
