@@ -30,6 +30,7 @@ async function loadDir(sub) {
 }
 
 let overrides = new Map();
+let gridOverrides = new Map();
 try {
   const file = JSON.parse(await readFile(join(here, "talent-overrides.json"), "utf8"));
   overrides = new Map(
@@ -37,6 +38,9 @@ try {
       Number(id),
       { row: pos.row, col: pos.col },
     ]),
+  );
+  gridOverrides = new Map(
+    Object.entries(file.byName ?? {}).map(([key, pos]) => [key, { row: pos.row, col: pos.col }]),
   );
 } catch {
   // Sin correcciones manuales.
@@ -67,7 +71,7 @@ const byClass = new Map();
 const rejected = [];
 const warnings = [];
 for (const raw of specs) {
-  const r = normalizeTalentSpec(raw, { icons, overrides });
+  const r = normalizeTalentSpec(raw, { icons, overrides, gridOverrides });
   if (!r.ok) {
     rejected.push({ id: r.id, name: raw?.name, reasons: r.reasons });
     continue;
