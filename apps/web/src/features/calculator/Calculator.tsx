@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSeo } from "../../seo/useSeo";
 import { LanguageSwitcher, useLocale } from "../../components/LanguageSwitcher";
 import { ToastRegion } from "../toast/ToastRegion";
 import { CalculatorForm } from "./components/CalculatorForm";
@@ -20,6 +21,7 @@ const skipLink =
 export default function Calculator() {
   const locale = useLocale();
   const { t } = useTranslation();
+  useSeo({ title: t("pageTitle"), description: t("seo.calculator") });
   const inputs = useCalculator();
   const [now] = useState(() => Date.now());
   // Solo los datos (no las acciones) determinan el plan.
@@ -71,7 +73,6 @@ export default function Calculator() {
 
   return (
     <>
-      <title>{t("pageTitle")}</title>
       <a href="#contenido" className={skipLink}>
         {t("skip.main")}
       </a>
