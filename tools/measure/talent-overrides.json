@@ -1,0 +1,4 @@
+{
+  "_comment": "Correcciones de posición de talentos con datos de origen inconsistentes. Formato: \"<id de nodo>\": { \"row\": <display_row>, \"col\": <display_col> } (coordenadas de origen, no de rejilla). Se aplican en build-talents.",
+  "nodes": {}
+}
