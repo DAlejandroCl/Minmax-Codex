@@ -58,7 +58,7 @@ Tamaño: S (≤ 1 día), M (2–3 días), L (≈ 1 semana).
 | H-004 | Como dev, quiero ejecutar **SP-2** (formato de exportación y parser) | L | Archivo real parseado y validado con Zod |
 | H-005 | Como dev, quiero decidir la fuente de precios (**SP-3**) | M | Decisión documentada en ADR |
 | H-006 | Como dev, quiero validar el modelo de skill-up (**SP-4**) | M | `p(s,r)` documentada con evidencia |
-| H-007 | Como dev, quiero comparar Astro+islas vs SPA (**SP-6**) | M | Tabla de LCP/SEO/complejidad y ADR-004 cerrado |
+| H-007 | Como dev, quiero comparar Astro+islas vs SPA (**SP-6**) | M | Tabla de LCP/SEO/complejidad y ADR-004 cerrado. **Estado: cerrado por decisión (ADR-014, SPA); sin comparativa medida** |
 | H-008 | Como dev, quiero checklist legal (**SP-7**) | S | Documento aprobado |
 
 ### MVP (primeros sprints)
@@ -69,13 +69,15 @@ Tamaño: S (≤ 1 día), M (2–3 días), L (≈ 1 semana).
 | H-012 | Artefactos estáticos por build servidos con caché `immutable` | M | URL incluye build; cabeceras verificadas |
 | H-013 | Paquete `optimizer`: probabilidad de skill-up y costo por punto | M | Tests unitarios por color; tipos exportados |
 | H-014 | `planProfession` con DAG de segmentos y costo fijo de patterns | L | Property tests + equivalencia con fuerza bruta |
-| H-015 | Estrategias (más barata, menos crafteos, sin BoP, solo vendor) | M | Cada una produce resultados distintos en casos de prueba |
-| H-016 | UI calculadora: formulario, resultado por pasos, lista de compras copiable | L | Accesible (axe sin violaciones críticas), responsive |
-| H-017 | Modelo y UI de precios con edad, obsoleto y override | M | Precio > umbral se marca; override recalcula la ruta |
+| H-015 | Estrategias (más barata, menos crafteos, sin BoP, solo vendor) | M | Cada una produce resultados distintos en casos de prueba **Estado: hecho en el prototipo** (optimizador: objetivo lexicográfico exacto, comprobado contra fuerza bruta; app: selector que compara las cuatro con coste y crafteos). Pendiente: marca real de «se liga al recogerlo» (BoP) y de vendedores en el ETL (H-011); las estrategias no se combinan entre sí todavía |
+| H-016 | UI calculadora: formulario, resultado por pasos, lista de compras copiable | L | Accesible (axe sin violaciones críticas), responsive. **Estado: prototipo hecho** (`apps/web`, `/calculadora`; datos de ejemplo, Worker, ES/EN, axe en CI). Pendiente: datos reales (H-011/H-012), revisión responsive en dispositivo, E2E (H-021) |
+| H-017 | Modelo y UI de precios con edad, obsoleto y override | M | Precio > umbral se marca; override recalcula la ruta **Estado: hecho en el prototipo** (`prices.ts`: obsoleto > 7 días solo en mercado, atípico > 3× lo habitual; override manual con restaurar; aviso en plan y lista de compras; edad y umbrales pendientes de calibrar con datos reales de la API) |
 | H-018 | Fichas de ítem/receta con tooltips y fuentes de obtención | M | Enlaces cruzados; URLs canónicas |
 | H-019 | Búsqueda global ⌘/Ctrl+K | M | Resultados agrupados por tipo; navegable con teclado |
-| H-020 | i18n ES/EN completo y detección de claves faltantes en CI | S | CI falla si falta una clave |
+| H-020 | i18n ES/EN completo y detección de claves faltantes en CI | S | CI falla si falta una clave Parcial: test de paridad de claves ES/EN en `apps/web` (corre en CI); falta cubrir el resto de la app |
 | H-021 | E2E Playwright del flujo CU-09 + Lighthouse CI | M | Flujo feliz y alterno A1 cubiertos |
+
+> **H-010 (hecho):** esquemas en `packages/shared/src/game/` (`battlenet.ts` tolerante, `schemas.ts` estricto, `normalize.ts` sin excepciones, con fuzz). Campos de objeto más allá de id/nombre/precios/binding quedan pendientes de datos reales. `pnpm --filter @minmax-codex/measure validate-catalog` valida el catálogo descargado.
 
 ### R2 (adelanto)
 | ID | Historia | Tam. | Criterio de aceptación |

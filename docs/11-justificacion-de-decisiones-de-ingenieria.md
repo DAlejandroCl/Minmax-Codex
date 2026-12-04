@@ -31,17 +31,19 @@
 | ADR | Decisión | Estado | Cambió respecto a la propuesta |
 |-----|----------|--------|-------------------------------|
 | 001 | Monorepo pnpm + Turborepo | Aceptada | No |
-| 002 | Personajes por exportación de addon + importación de archivo | Aceptada | No |
+| 002 | Personajes por exportación de addon + importación de archivo | Aceptada (reemplazada parcialmente por ADR-013) | No |
 | 003 | `optimizer` como paquete puro, ejecutado en Web Worker | Aceptada | No |
-| 004 | Astro (SSG) + islas React | Aceptada, condicionada a SP-6 | No |
+| 004 | Astro (SSG) + islas React | **Reemplazada por ADR-014 (2026-11-24)** | No |
 | 005 | Datos de juego versionados por build, servidos estáticos | Aceptada | No |
 | 006 | Dinero como entero en cobre | Aceptada | No |
 | 007 | **Drizzle ORM** (+ drizzle-kit) | Aceptada | **Resuelta** (antes abierta) |
 | 008 | **Vercel (web + API) + GitHub Actions (jobs) + Postgres gestionado** | Aceptada | **Resuelta** |
-| 009 | **Supabase Auth** (email/OAuth social); Battle.net OAuth diferido | Aceptada | **Resuelta** |
+| 009 | **Supabase Auth** (email/OAuth social); Battle.net OAuth diferido | Aceptada (ajustada por ADR-013) | **Resuelta** |
 | 010 | **Optimizador: camino más corto en DAG de segmentos** | Aceptada | Nueva |
 | 011 | **Parser Lua propio, sin evaluación** | Aceptada | Nueva |
-| 012 | **Retención y agregación de precios** | Aceptada | Nueva |
+| 012 | **Retención y agregación de precios** | Aceptada (ajustada por ADR-013) | Nueva |
+| 013 | **API-first con addon como complemento** | **Aceptada (2026-11-18)** | Nueva (2026-11-16) |
+| 014 | **SPA React (Vite + React Router)** en lugar de Astro + islas | **Aceptada (2026-11-24)** | Nueva |
 
 ---
 
@@ -73,6 +75,8 @@
 - **Revisar si**: el cálculo supera presupuesto en móviles de gama baja (RNF-02) → mover a servidor con caché por parámetros.
 
 ### ADR-004 · Astro (SSG) + islas React para contenido público
+> **Estado: reemplazada por [ADR-014](#adr-014--spa-react-vite--react-router-en-lugar-de-astro--islas-reemplaza-a-adr-004).** Se conserva el texto original como registro histórico.
+
 - **Contexto**: se requieren miles de páginas indexables (ítems, recetas, guías) y herramientas interactivas puntuales.
 - **Opciones y evaluación** (peso entre paréntesis; puntuación 1–5; total sobre 100):
 
@@ -196,6 +200,43 @@
 - **Justificación**: el valor para el usuario está en el precio **vigente y su tendencia**, no en cada observación. La agregación reduce el almacenamiento en órdenes de magnitud sin afectar RF-PRI-02.
 - **Reversibilidad**: alta; si se migra a un plan con más almacenamiento se puede ampliar la retención.
 - **Revisar si**: SP-3 muestra volúmenes distintos o se necesitan series históricas más finas.
+- **Actualización 2026-11-16**: la clave de mercado real es la casa de subastas y el volumen estimado es de ≈ 540.000 filas/día (ver [SP-03](spikes/SP-03-precios.md)); además los Términos de la API limitan la retención a 30 días ([SP-07](spikes/SP-07-legal.md)). Se revisará junto con ADR-013.
+
+### ADR-013 · API-first con addon como complemento
+> **Estado: ACEPTADA el 2026-11-18 por el product owner** (motivo: simplifica el trabajo y puede alinearse con el addon SkillUp existente, ver [SP-08](spikes/SP-08-skillup-forever.md)). Reemplaza parcialmente a ADR-002.
+
+- **Contexto (nuevo, 2026-11-16)**: ADR-002 se aprobó con la premisa de que no había API para Forever. Desde el 5–7 de noviembre, informes comunitarios documentan que la API de Battle.net sirve datos estáticos (`static-forever`), perfiles de personaje (`profile-forever`, con token de usuario `wow.profile`) y subastas (`dynamic-forever`, desde el 2026-11-06), **sin documentación oficial** ([SP-01](spikes/SP-01-datos-estaticos.md), [SP-02](spikes/SP-02-personajes-api-vs-addon.md), [SP-03](spikes/SP-03-precios.md)).
+- **Opciones**: (a) mantener ADR-002 tal cual (addon como vía principal); (b) **API-first, addon como complemento**; (c) solo API.
+- **Decisión**: (b).
+  - Datos estáticos y precios: ETL/jobs sobre la API oficial.
+  - Personajes: consulta por API (token de usuario o consulta pública si funciona) y **addon/archivo para lo que la API no da** (se define en SP-02) y como respaldo si la API cambia.
+  - RF-PRI-05 (integración oficial de subasta) pasa de *Could/R5* a **Must/MVP**; RF-PRI-04 (escaneo por addon) queda como respaldo.
+- **Justificación**: la API es la fuente más fiable, fresca y de menor fricción para el usuario (sin instalar addon ni subir archivos), y evita los riesgos legales de extraer datos del cliente. Mantener el addon como complemento conserva independencia si Blizzard cambia o restringe la API (R-17).
+- **Consecuencias**:
+  - (+) Precios horarios oficiales, datos estáticos sin extracción, menos fricción de usuario.
+  - (−) Dependencia de una API **no documentada** y de los Términos (retención de 30 días, sin *premium*, sin scraping; ver SP-07).
+  - Requiere **vincular Battle.net (OAuth)** para listar los personajes del usuario → ADR-009 pasaría a: *Supabase Auth para identidad + flujo de vinculación Battle.net con almacenamiento cifrado del token*.
+  - ADR-005 y ADR-012 se ajustan: refresco de artefactos y retención ≤ 30 días hasta confirmar el alcance de la regla.
+  - El modelo de mercado cambia de `ruleset` a `auction_house_id` ([05](05-modelo-de-dominio-y-datos.md)).
+- **Reversibilidad**: alta (el addon de ADR-002 sigue siendo el plan B funcional).
+- **Revisar si**: Blizzard publica documentación oficial, restringe los endpoints o aclara los Términos.
+
+### ADR-014 · SPA React (Vite + React Router) en lugar de Astro + islas *(reemplaza a ADR-004)*
+- **Fecha**: 2026-11-24.
+- **Contexto**: el prototipo (H-016/H-017) se construyó con Astro + islas React. El autor decide que el proyecto debe reflejar su dominio de **React** (su objetivo es postular a puestos de desarrollo frontend React). Todo el producto activo es interactivo (calculadora, precios, estrategias) y las páginas públicas indexables (wiki por clase, ítems, guías) **aún no existen**.
+- **Opciones**: (a) **SPA Vite + React Router**; (b) Astro + islas React (ADR-004); (c) Next.js.
+- **Decisión**: SPA de React 19 con Vite, React Router 8 (`BrowserRouter`), rutas cargadas con `React.lazy` + `Suspense` y el optimizador en un Web Worker que Vite emite como chunk propio (ADR-003 se mantiene).
+- **Justificación**: ADR-004 ganó por 84 a 78 por SEO y rendimiento de carga, con margen estrecho y condicionado a SP-6. Aquí cambia el criterio decisivo: la **evidencia de competencia en React** del autor, y que el contenido público masivo todavía no existe. **No es un resultado medido de SP-6**: no se midió LCP ni SEO, y no se recalculó la matriz para no inventar puntuaciones.
+- **Consecuencias**:
+  - (+) Un solo modelo de ruteo y de componentes; desaparece el riesgo «dos modelos mentales» de ADR-004. Estado compartido sin mecanismo extra entre islas.
+  - (+) Build actual: chunk principal 322 kB (103 kB gzip) y chunk de la calculadora 80 kB (25 kB gzip), más el Worker aparte.
+  - (−) **Sin HTML estático por página**: el wiki público no será indexable por defecto. Camino de salida: prerender en build (plugin de prerender de Vite o React Router en modo framework) antes de publicar contenido público.
+  - (−) El hosting necesita un *fallback* de rutas (`/* → /index.html`); se resuelve en el despliegue (pendiente).
+  - (−) El LCP de las rutas públicas será peor que con SSG; medirlo cuando existan (RNF-01).
+  - **Ruteo**: React Router sustituye al TanStack Router citado en [06](06-arquitectura.md), por ser el más extendido en el mercado laboral. Se pierde el tipado de rutas; es reversible.
+- **Reversibilidad**: alta. Componentes, estado y lógica no dependen del framework; solo cambian `main.tsx`, `App.tsx` y las páginas.
+- **Revisar si**: se adelanta el wiki público y el SEO pasa a ser prioritario, o el LCP supera el objetivo de RNF-01.
+- **SP-6**: cerrado por decisión, sin medición.
 
 ---
 
@@ -215,7 +256,7 @@
 
 | Principio | Aplicación |
 |-----------|-----------|
-| **Estático primero, dinámico donde hace falta** | ADR-004, 005 |
+| **Estático primero, dinámico donde hace falta** | ADR-005 |
 | **Núcleo puro, bordes impuros** | `optimizer`/`lua-parser` sin I/O; repositorios en los bordes |
 | **Esquemas como contrato** (Zod) | Una definición valida ETL, API y UI |
 | **Validar en cada frontera; no confiar en la entrada** | ADR-002, 011; RN-09 |
@@ -246,7 +287,7 @@
 
 - Cada ADR tiene **condiciones de revisión** (arriba); se revisan al cierre de cada fase junto con el registro de riesgos ([08](08-riesgos.md)).
 - Un cambio de decisión se registra como **nuevo ADR que sustituye** al anterior (no se reescribe la historia) y actualiza la tabla de [06](06-arquitectura.md).
-- Las decisiones condicionadas (ADR-004, parte de ADR-008) quedan **abiertas a validación** hasta cerrar sus spikes.
+- Las decisiones condicionadas (parte de ADR-008) quedan **abiertas a validación** hasta cerrar sus spikes.
 
 ## 8. Fuentes verificadas para esta revisión (2026-11-16)
 

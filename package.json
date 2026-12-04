@@ -1,0 +1,29 @@
+{
+  "name": "minmax-codex",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Minmax Codex: web app interactiva de min-maxing para el juego Forever",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build:site": "pnpm --filter @minmax-codex/shared build && node tools/measure/prepare-site-data.mjs && pnpm --filter @minmax-codex/web build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.11",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.0"
+  }
+}
