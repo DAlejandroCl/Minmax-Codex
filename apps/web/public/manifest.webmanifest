@@ -1,0 +1,10 @@
+{
+  "name": "Minmax Codex",
+  "short_name": "Minmax Codex",
+  "description": "Calculadora de profesiones, armory y talentos para WoW Forever.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#15120f",
+  "theme_color": "#15120f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
