@@ -4,7 +4,7 @@ import {
   pointsAtLevel,
   rankOf,
   requiredPointsForRow,
-  spentInTree,
+  rowProgress,
   spentTotal,
   whyCannotDecrease,
   whyCannotIncrease,
@@ -144,7 +144,8 @@ function TreeView({
     if (rankOf(draft, n.id) >= n.maxRank) return "maxed";
     return whyCannotIncrease(tree, draft, n.id, 1) === null ? "available" : "locked";
   };
-  const spent = spentInTree(tree, draft);
+  const progress = rowProgress(tree, draft);
+  const spent = progress.spent;
 
   return (
     <section
@@ -157,6 +158,11 @@ function TreeView({
           {t("talents.treePoints", { count: spent })}
         </span>
       </h3>
+      <p className="-mt-2 mb-3 text-right text-xs text-muted">
+        {progress.pointsToNextRow === null
+          ? t("talents.allRowsOpen")
+          : t("talents.nextRowIn", { count: progress.pointsToNextRow })}
+      </p>
       {tree.incomplete && (
         <p role="note" className="mb-2 text-sm text-danger">
           {t("talents.incomplete", { names: tree.incomplete.join(", ") })}
