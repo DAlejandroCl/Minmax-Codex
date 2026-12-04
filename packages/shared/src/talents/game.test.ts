@@ -135,6 +135,18 @@ describe("normalizeTalentSpec", () => {
     expect(r.value.tree.nodes.find((n) => n.name === "Lejos")).toMatchObject({ row: 2, col: 3 });
   });
 
+  it("una corrección por nombre usa la rejilla del juego y no desplaza la ventana", () => {
+    const nodes = [node(1, "A", 1, 14), node(2, "B", 2, 15), node(4, "Lejos", 7, 170)];
+    const r = normalizeTalentSpec(spec(nodes), {
+      gridOverrides: new Map([["Ejemplar/Lejos", { row: 3, col: 4 }]]),
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.tree.incomplete).toBeUndefined();
+    expect(r.value.tree.nodes.find((n) => n.name === "A")).toMatchObject({ row: 0, col: 0 });
+    expect(r.value.tree.nodes.find((n) => n.name === "Lejos")).toMatchObject({ row: 2, col: 3 });
+  });
+
   it.each([
     ["no es un objeto", null],
     ["sin nodos", { ...spec(), spec_talent_nodes: [] }],
