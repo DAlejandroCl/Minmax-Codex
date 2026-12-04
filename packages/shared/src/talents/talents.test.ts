@@ -4,6 +4,7 @@ import {
   decrease,
   increase,
   pointsAtLevel,
+  rowProgress,
   spentInTree,
   validateAllocation,
   whyCannotDecrease,
@@ -153,5 +154,15 @@ describe("validateAllocation", () => {
       spent: 5,
       unspent: 31,
     });
+  });
+});
+
+describe("rowProgress", () => {
+  it("indica los puntos que faltan para la siguiente fila y cuándo están todas abiertas", () => {
+    // `tree` tiene filas 0, 1 y 2 (la última pide 10 puntos).
+    expect(rowProgress(tree, {})).toEqual({ spent: 0, pointsToNextRow: 5 });
+    expect(rowProgress(tree, { a: 3 })).toEqual({ spent: 3, pointsToNextRow: 2 });
+    expect(rowProgress(tree, { a: 5 })).toEqual({ spent: 5, pointsToNextRow: 5 });
+    expect(rowProgress(tree, { a: 5, c: 4, b: 1 })).toEqual({ spent: 10, pointsToNextRow: null });
   });
 });
