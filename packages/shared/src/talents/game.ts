@@ -55,8 +55,16 @@ export type PositionOverrides = ReadonlyMap<number, { readonly row: number; read
 /** Alto máximo de una rejilla de talentos (Forever usa 7 filas; se deja margen). */
 export const MAX_TALENT_ROWS = 10;
 
+/**
+ * Correcciones manuales por nombre, con la posición tal como se ve en la rejilla del juego
+ * (fila 1–7 de arriba abajo, columna 1–4 de izquierda a derecha). Clave: `Árbol/Talento`,
+ * por ejemplo `Marksmanship/Improved Serpent Sting`.
+ */
+export type GridOverrides = ReadonlyMap<string, { readonly row: number; readonly col: number }>;
+
 export interface SpecContext {
   readonly overrides?: PositionOverrides;
+  readonly gridOverrides?: GridOverrides;
   /** Icono por ID de hechizo (de `/data/wow/media/spell/{id}`). */
   readonly icons?: ReadonlyMap<number, string>;
 }
@@ -119,30 +127,40 @@ export function normalizeTalentSpec(input: unknown, ctx: SpecContext = {}): Norm
     const o = ctx.overrides?.get(n.id);
     return o ? { ...n, display_row: o.row, display_col: o.col } : n;
   });
+  // Las correcciones por nombre no cuentan para elegir la ventana: se colocan después dentro de ella.
+  const treeName = clean(raw.data.name) ?? raw.data.playable_specialization.name;
+  const gridOf = (n: RawNode) => ctx.gridOverrides?.get(`${treeName}/${nameOf(n) ?? ""}`);
+  const free = placed.filter((n) => gridOf(n) === undefined);
+  const basis = free.length > 0 ? free : placed;
   const row0 = bestWindow(
-    placed.map((n) => n.display_row),
+    basis.map((n) => n.display_row),
     MAX_TALENT_ROWS,
   );
   const col0 = bestWindow(
-    placed.map((n) => n.display_col),
+    basis.map((n) => n.display_col),
     TALENT_COLUMNS,
   );
   const incomplete: string[] = [];
-  const inside = placed.filter((n) => {
-    const fits =
-      n.display_row >= row0 &&
-      n.display_row < row0 + MAX_TALENT_ROWS &&
-      n.display_col >= col0 &&
-      n.display_col < col0 + TALENT_COLUMNS;
-    if (!fits) {
-      const label = nameOf(n) ?? String(n.id);
-      incomplete.push(label);
-      warnings.push(
-        `${label} [${n.id}] excluido: posición fuera de la rejilla (display_row ${n.display_row}, display_col ${n.display_col}; ventana: fila ${row0}+, col ${col0}+)`,
-      );
-    }
-    return fits;
-  });
+  const inside = placed
+    .map((n) => {
+      const g = gridOf(n);
+      return g ? { ...n, display_row: row0 + g.row - 1, display_col: col0 + g.col - 1 } : n;
+    })
+    .filter((n) => {
+      const fits =
+        n.display_row >= row0 &&
+        n.display_row < row0 + MAX_TALENT_ROWS &&
+        n.display_col >= col0 &&
+        n.display_col < col0 + TALENT_COLUMNS;
+      if (!fits) {
+        const label = nameOf(n) ?? String(n.id);
+        incomplete.push(label);
+        warnings.push(
+          `${label} [${n.id}] excluido: posición fuera de la rejilla (display_row ${n.display_row}, display_col ${n.display_col}; ventana: fila ${row0}+, col ${col0}+)`,
+        );
+      }
+      return fits;
+    });
   if (inside.length === 0) return fail(["ningún nodo cabe en la rejilla"]);
   const known = new Set(inside.map((n) => n.id));
   const rowOf = new Map(inside.map((n) => [n.id, n.display_row]));
