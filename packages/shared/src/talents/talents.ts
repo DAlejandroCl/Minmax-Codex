@@ -206,3 +206,21 @@ export function validateAllocation(
     errors.push(`puntos gastados (${spent}) por encima de los disponibles (${total})`);
   return { valid: errors.length === 0, spent, unspent: Math.max(0, total - spent), errors };
 }
+
+export interface RowProgress {
+  /** Puntos gastados en el árbol. */
+  readonly spent: number;
+  /** Puntos que faltan para abrir la siguiente fila; `null` si ya están todas abiertas. */
+  readonly pointsToNextRow: number | null;
+}
+
+/** Cuántos puntos faltan para abrir la siguiente fila de un árbol. */
+export function rowProgress(tree: TalentTree, alloc: TalentAllocation): RowProgress {
+  const spent = spentInTree(tree, alloc);
+  const lastRow = Math.max(...tree.nodes.map((n) => n.row));
+  const nextRow = Math.floor(spent / POINTS_PER_ROW) + 1;
+  return {
+    spent,
+    pointsToNextRow: nextRow > lastRow ? null : nextRow * POINTS_PER_ROW - spent,
+  };
+}
