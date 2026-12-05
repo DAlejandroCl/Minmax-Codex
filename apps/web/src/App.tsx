@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { lazy, useEffect, useRef } from "react";
 import { Route, Routes, useLocation } from "react-router";
+import { SiteLayout } from "./components/SiteLayout";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -23,22 +23,15 @@ function useRouteFocus(): void {
 }
 
 export function App() {
-  const { t } = useTranslation();
   useRouteFocus();
   return (
-    <Suspense
-      fallback={
-        <p role="status" className="p-6 text-muted">
-          {t("loading")}
-        </p>
-      }
-    >
-      <Routes>
+    <Routes>
+      <Route element={<SiteLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/calculadora" element={<CalculatorPage />} />
         <Route path="/armory" element={<ArmoryPage />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+      </Route>
+    </Routes>
   );
 }
