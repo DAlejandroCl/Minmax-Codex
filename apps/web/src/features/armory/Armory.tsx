@@ -94,7 +94,7 @@ export default function Armory() {
     <main
       id="contenido"
       tabIndex={-1}
-      className="mx-auto flex max-w-5xl flex-col gap-6 p-4 outline-none sm:p-6"
+      className="mx-auto flex max-w-6xl flex-col gap-6 p-4 outline-none sm:p-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
