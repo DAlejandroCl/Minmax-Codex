@@ -39,12 +39,6 @@ describe("Armory", () => {
     expect(within(detail).getByText("16")).toBeInTheDocument();
   });
 
-  it("cambia de idioma", async () => {
-    setup();
-    await userEvent.click(screen.getByRole("button", { name: "EN" }));
-    expect(screen.getByRole("region", { name: "Pending upgrades" })).toBeInTheDocument();
-  });
-
   it("no tiene violaciones de accesibilidad", async () => {
     const { container } = setup();
     expect(await axe(container)).toHaveNoViolations();

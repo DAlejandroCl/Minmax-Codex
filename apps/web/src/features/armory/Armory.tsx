@@ -8,9 +8,8 @@ import {
 } from "@minmax-codex/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { useSeo } from "../../seo/useSeo";
-import { LanguageSwitcher, useLocale } from "../../components/LanguageSwitcher";
+import { useLocale } from "../../components/LanguageSwitcher";
 import { demoCharacter } from "./demo-character";
 import { PaperDoll } from "./PaperDoll";
 import { TalentsPanel } from "./TalentsPanel";
@@ -96,13 +95,7 @@ export default function Armory() {
       tabIndex={-1}
       className="mx-auto flex max-w-6xl flex-col gap-6 p-4 outline-none sm:p-6"
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link to="/">Minmax Codex</Link>
-          <h1 className="text-3xl font-bold text-gold">{t("armory.title")}</h1>
-        </div>
-        <LanguageSwitcher />
-      </header>
+      <h1 className="text-3xl font-bold">{t("armory.title")}</h1>
       <p role="note" className="panel p-3 text-sm text-muted">
         {t("armory.demoNotice")}
       </p>

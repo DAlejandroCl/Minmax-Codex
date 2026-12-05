@@ -20,13 +20,86 @@ export const es = {
     extraCost: "+{{percent}} % de coste",
   },
 
+  nav: {
+    label: "Principal",
+    home: "Inicio",
+    calculator: "Calculadora",
+    armory: "Armory",
+    brand: "Minmax Codex, ir al inicio",
+  },
+  footer: {
+    disclaimer:
+      "Proyecto de fans. No está afiliado ni respaldado por Blizzard Entertainment. World of Warcraft es una marca de Blizzard Entertainment.",
+    code: "Código en GitHub",
+  },
   home: {
-    pageTitle: "Minmax Codex",
+    pageTitle: "Minmax Codex · Optimiza tu personaje de WoW Forever",
+    headline: "Saca el máximo a tu personaje de WoW Forever",
     tagline:
-      "Herramientas para sacar el máximo partido a tus personajes de WoW Forever, empezando por subir profesiones al menor coste.",
+      "Armory, talentos y la ruta más barata para subir profesiones, en una sola herramienta gratuita.",
     navLabel: "Herramientas",
     openCalculator: "Abrir la calculadora de profesiones",
     openArmory: "Ver el armory",
+    demo: {
+      title: "Pruébalo aquí",
+      hint: "Clic suma un punto y clic derecho lo quita. Hacen falta 5 puntos en una fila para abrir la siguiente.",
+      left: "Puntos sin gastar",
+      reset: "Reiniciar",
+      node: "{{name}}, rango {{rank}} de {{max}}",
+      nodes: {
+        a: "Filo afilado",
+        b: "Reflejos",
+        c: "Pulso firme",
+        d: "Sombra veloz",
+        e: "Golpe seguro",
+        f: "Instinto",
+        g: "Maestría",
+      },
+    },
+    now: {
+      heading: "Qué puedes hacer hoy",
+      calculator: {
+        title: "Calculadora de profesiones",
+        body: "Calcula la ruta más barata para subir una profesión, con recetas de entrenador, patrones de vendedor y de subasta, y una lista de compra lista para usar.",
+        link: "Abrir la calculadora",
+      },
+      armory: {
+        title: "Armory y talentos",
+        body: "Un muñeco de personaje como el de la ventana del juego y árboles de talentos iguales a los de Forever, con la regla de 5 puntos por fila.",
+        link: "Ver el armory",
+      },
+      notice:
+        "La calculadora y el personaje del armory usan datos de ejemplo por ahora. Los árboles de talentos ya son los reales de Forever.",
+    },
+    next: {
+      heading: "Lo que viene",
+      building: "En desarrollo",
+      planned: "Planeado",
+      builds: {
+        name: "Builds guardadas",
+        body: "Guarda, compara, exporta e importa configuraciones de talentos.",
+      },
+      bis: {
+        name: "Mejor equipo por clase",
+        body: "Las mejores piezas por clase y especialización, con dónde conseguirlas.",
+      },
+      character: {
+        name: "Tu personaje de Battle.net",
+        body: "Conecta tu cuenta y compara tu equipo y talentos con lo óptimo.",
+      },
+      wiki: {
+        name: "Wiki por clase",
+        body: "Guías de min-max para cada clase de Forever.",
+      },
+      leveling: {
+        name: "Ruta de leveo",
+        body: "La mejor ruta de misiones y zonas para subir de nivel.",
+      },
+    },
+    about: {
+      heading: "Gratis y abierto",
+      body: "Sin cuenta y sin anuncios. Los talentos salen de la API oficial de Battle.net y el código está en GitHub.",
+    },
   },
   notFound: {
     pageTitle: "Página no encontrada · Minmax Codex",
@@ -296,13 +369,85 @@ export const en: typeof es = {
     extraCost: "+{{percent}} % cost",
   },
 
+  nav: {
+    label: "Main",
+    home: "Home",
+    calculator: "Calculator",
+    armory: "Armory",
+    brand: "Minmax Codex, go to home",
+  },
+  footer: {
+    disclaimer:
+      "Fan project. Not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.",
+    code: "Code on GitHub",
+  },
   home: {
-    pageTitle: "Minmax Codex",
-    tagline:
-      "Tools to get the most out of your WoW Forever characters, starting with leveling professions at the lowest cost.",
+    pageTitle: "Minmax Codex · Optimize your WoW Forever character",
+    headline: "Get the most out of your WoW Forever character",
+    tagline: "Armory, talents and the cheapest route to level professions, in one free tool.",
     navLabel: "Tools",
     openCalculator: "Open the profession calculator",
     openArmory: "View the armory",
+    demo: {
+      title: "Try it here",
+      hint: "Click adds a point and right-click removes one. You need 5 points in a row to open the next.",
+      left: "Unspent points",
+      reset: "Reset",
+      node: "{{name}}, rank {{rank}} of {{max}}",
+      nodes: {
+        a: "Keen Edge",
+        b: "Reflexes",
+        c: "Steady Pulse",
+        d: "Swift Shadow",
+        e: "Sure Strike",
+        f: "Instinct",
+        g: "Mastery",
+      },
+    },
+    now: {
+      heading: "What you can do today",
+      calculator: {
+        title: "Profession calculator",
+        body: "Finds the cheapest route to level a profession, using trainer recipes, vendor and auction patterns, and a ready-to-use shopping list.",
+        link: "Open the calculator",
+      },
+      armory: {
+        title: "Armory and talents",
+        body: "A character paper doll like the in-game window and talent trees that match Forever, with the 5-points-per-row rule.",
+        link: "View the armory",
+      },
+      notice:
+        "The calculator and the armory character use sample data for now. The talent trees are already the real Forever ones.",
+    },
+    next: {
+      heading: "Coming next",
+      building: "In progress",
+      planned: "Planned",
+      builds: {
+        name: "Saved builds",
+        body: "Save, compare, export and import talent setups.",
+      },
+      bis: {
+        name: "Best gear by class",
+        body: "The best pieces per class and spec, and where to get them.",
+      },
+      character: {
+        name: "Your Battle.net character",
+        body: "Connect your account and compare your gear and talents with the optimum.",
+      },
+      wiki: {
+        name: "Class wiki",
+        body: "Min-max guides for every Forever class.",
+      },
+      leveling: {
+        name: "Leveling route",
+        body: "The best quest and zone route to level up.",
+      },
+    },
+    about: {
+      heading: "Free and open",
+      body: "No account and no ads. Talents come from the official Battle.net API and the code is on GitHub.",
+    },
   },
   notFound: {
     pageTitle: "Page not found · Minmax Codex",
