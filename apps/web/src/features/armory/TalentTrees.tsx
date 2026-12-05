@@ -25,12 +25,6 @@ interface Props {
 
 type NodeState = "maxed" | "available" | "locked";
 
-const FRAME: Record<NodeState, string> = {
-  maxed: "border-gold shadow-[0_0_8px_rgba(230,185,77,0.55)]",
-  available: "border-gold/70",
-  locked: "border-line grayscale",
-};
-
 function NodeIcon({ node, dim }: { node: TalentNode; dim: boolean }) {
   const [failed, setFailed] = useState(false);
   if (node.iconUrl && !failed) {
@@ -113,6 +107,7 @@ function Tooltip({
 
 function TreeView({
   tree,
+  accent,
   draft,
   left,
   onChange,
@@ -120,6 +115,7 @@ function TreeView({
   onActive,
 }: {
   tree: TalentTree;
+  accent: number;
   draft: TalentAllocation;
   left: number;
   onChange: (next: TalentAllocation) => void;
@@ -144,16 +140,27 @@ function TreeView({
     if (rankOf(draft, n.id) >= n.maxRank) return "maxed";
     return whyCannotIncrease(tree, draft, n.id, 1) === null ? "available" : "locked";
   };
+  const specIcon = tree.nodes.find((n) => n.iconUrl)?.iconUrl;
   const progress = rowProgress(tree, draft);
   const spent = progress.spent;
 
   return (
-    <section
-      aria-label={tree.name}
-      className="min-w-0 rounded-md border border-line bg-gradient-to-b from-raised to-bg p-3"
-    >
-      <h3 className="mb-3 flex items-baseline justify-between gap-2 border-b border-line pb-2 font-bold">
-        <span>{tree.name}</span>
+    <section aria-label={tree.name} data-accent={accent % 3} className="talent-tree min-w-0">
+      <h3 className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2 text-lg font-bold">
+        <span className="flex items-center gap-2">
+          {specIcon && (
+            <img
+              src={specIcon}
+              alt=""
+              width={28}
+              height={28}
+              referrerPolicy="no-referrer"
+              draggable={false}
+              className="h-7 w-7 rounded-full border border-line-strong object-cover"
+            />
+          )}
+          {tree.name}
+        </span>
         <span className="font-sans text-sm font-normal text-gold tabular-nums">
           {t("talents.treePoints", { count: spent })}
         </span>
@@ -171,21 +178,21 @@ function TreeView({
       <div
         className="relative grid justify-center gap-x-3 gap-y-4"
         style={{
-          gridTemplateColumns: "repeat(4, 3rem)",
-          gridTemplateRows: `repeat(${rows}, 3rem)`,
+          gridTemplateColumns: "repeat(4, 3.25rem)",
+          gridTemplateRows: `repeat(${rows}, 3.25rem)`,
         }}
       >
         {tree.nodes.map((n) => {
           const req = n.requires ? byId.get(n.requires) : undefined;
           if (!req) return null;
           const met = rankOf(draft, req.id) >= req.maxRank;
-          const color = met ? "bg-gold" : "bg-line-strong";
           if (req.col === n.col && req.row < n.row)
             return (
               <span
                 key={`arrow-${n.id}`}
                 aria-hidden="true"
-                className={`z-0 w-1 justify-self-center ${color}`}
+                data-met={met}
+                className="talent-link z-0 w-1 justify-self-center"
                 style={{ gridColumn: n.col + 1, gridRow: `${req.row + 1} / ${n.row + 1}` }}
               />
             );
@@ -194,7 +201,8 @@ function TreeView({
               <span
                 key={`arrow-${n.id}`}
                 aria-hidden="true"
-                className={`z-0 h-1 self-center ${color}`}
+                data-met={met}
+                className="talent-link z-0 h-1 self-center"
                 style={{
                   gridRow: n.row + 1,
                   gridColumn: `${Math.min(req.col, n.col) + 1} / ${Math.max(req.col, n.col) + 2}`,
@@ -218,7 +226,8 @@ function TreeView({
               type="button"
               aria-label={label}
               style={{ gridColumn: n.col + 1, gridRow: n.row + 1 }}
-              className={`relative z-10 flex h-12 w-12 items-center justify-center rounded border-2 bg-bg p-[2px] ${FRAME[state]}`}
+              data-state={state}
+              className="talent-node z-10"
               onClick={() => add(n)}
               onMouseEnter={show}
               onFocus={show}
@@ -238,7 +247,7 @@ function TreeView({
               <NodeIcon node={n} dim={state === "locked"} />
               <span
                 aria-hidden="true"
-                className={`absolute -bottom-2 -right-2 rounded border border-line bg-bg px-1 text-[0.7rem] font-bold tabular-nums ${
+                className={`talent-rank ${
                   rank >= n.maxRank ? "text-gold" : rank > 0 ? "text-q-uncommon" : "text-muted"
                 }`}
               >
@@ -292,10 +301,11 @@ export function TalentTrees({ trees, level, applied }: Props) {
         </p>
       </div>
       <div className="grid min-w-0 gap-4 md:grid-cols-3">
-        {trees.map((tree) => (
+        {trees.map((tree, i) => (
           <TreeView
             key={tree.id}
             tree={tree}
+            accent={i}
             draft={draft}
             left={left}
             onChange={change}
@@ -304,7 +314,7 @@ export function TalentTrees({ trees, level, applied }: Props) {
           />
         ))}
       </div>
-      <section id={hintId} aria-label={t("talents.detail")} className="panel min-h-32 p-4">
+      <section id={hintId} aria-label={t("talents.detail")} className="game-tooltip min-h-32 p-4">
         <Tooltip active={active} draft={draft} left={left} />
       </section>
       <p role="status" className="min-h-6 text-sm">
