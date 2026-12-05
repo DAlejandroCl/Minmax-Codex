@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSeo } from "../../seo/useSeo";
-import { LanguageSwitcher, useLocale } from "../../components/LanguageSwitcher";
+import { useLocale } from "../../components/LanguageSwitcher";
 import { ToastRegion } from "../toast/ToastRegion";
 import { CalculatorForm } from "./components/CalculatorForm";
 import { PlanSteps } from "./components/PlanSteps";
@@ -73,10 +73,7 @@ export default function Calculator() {
 
   return (
     <>
-      <a href="#contenido" className={skipLink}>
-        {t("skip.main")}
-      </a>
-      <a href="#plan" className={`${skipLink} focus:left-40`}>
+      <a href="#plan" className={skipLink}>
         {t("skip.plan")}
       </a>
       <main
@@ -84,10 +81,7 @@ export default function Calculator() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 p-4 outline-none sm:p-6"
       >
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-3xl font-bold text-gold">{t("title")}</h1>
-          <LanguageSwitcher />
-        </header>
+        <h1 className="text-3xl font-bold">{t("title")}</h1>
         <p role="note" className="panel border-l-4 border-l-diff-orange p-3 text-sm">
           {t("demoNotice")}
         </p>
