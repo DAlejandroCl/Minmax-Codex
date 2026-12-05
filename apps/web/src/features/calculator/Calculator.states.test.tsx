@@ -124,10 +124,10 @@ describe("notificaciones y teclado", () => {
     await waitFor(() => expect(screen.queryByText("Algo falló")).not.toBeInTheDocument());
   });
 
-  it("el primer elemento enfocable es el enlace para saltar al contenido", async () => {
+  it("el primer elemento enfocable es el enlace para saltar al plan", async () => {
     render(<Calculator />);
     await userEvent.tab();
-    expect(screen.getByRole("link", { name: "Saltar al contenido" })).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Saltar al plan" })).toHaveFocus();
   });
 
   it("la página con avisos y toast no tiene violaciones de axe", async () => {
